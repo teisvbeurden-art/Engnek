@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bert van Beurden Visvangst Calculator</title>
+  <style>
+    :root{
+      --bg:#071827;
+      --card:#102a3d;
+      --deep:#06111d;
+      --accent:#38bdf8;
+      --accent2:#bae6fd;
+      --text:#f8fafc;
+      --muted:#cbd5e1;
+      --cod:#facc15;
+      --bass:#22c55e;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      min-height:100vh;
+      color:var(--text);
+      padding:20px;
+      background:
+        radial-gradient(circle at top left, rgba(56,189,248,.25), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(34,197,94,.18), transparent 35%),
+        linear-gradient(135deg,#020617,#071827 55%,#0f172a);
+    }
+    .wrap{max-width:800px;margin:0 auto}
+    .hero{text-align:center;margin-bottom:18px}
+    .boat{font-size:3.5rem;filter:drop-shadow(0 10px 20px rgba(0,0,0,.4))}
+    h1{
+      margin:8px 0 8px;
+      font-size:clamp(2rem,7vw,4rem);
+      line-height:1;
+    }
+    .subtitle{
+      margin:0 auto;
+      max-width:660px;
+      color:var(--muted);
+      font-size:1.05rem;
+    }
+    .card{
+      background:rgba(16,42,61,.94);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:24px;
+      padding:20px;
+      box-shadow:0 22px 55px rgba(0,0,0,.4);
+      backdrop-filter:blur(8px);
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:16px;
+    }
+    .param{
+      background:rgba(6,17,29,.78);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:18px;
+      padding:14px;
+    }
+    .param-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      gap:12px;
+      margin-bottom:10px;
+    }
+    label{font-weight:800;font-size:1rem}
+    .value{
+      color:var(--accent2);
+      font-weight:950;
+      white-space:nowrap;
+    }
+    input[type="range"]{
+      width:100%;
+      accent-color:var(--accent);
+    }
+    .hint{
+      color:var(--muted);
+      font-size:.86rem;
+      margin-top:6px;
+    }
+    .buttons{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:18px;
+    }
+    button{
+      border:0;
+      border-radius:15px;
+      padding:14px 16px;
+      font-weight:900;
+      font-size:1rem;
+      cursor:pointer;
+      color:#04111d;
+      background:var(--accent);
+      flex:1;
+      min-width:165px;
+      box-shadow:0 12px 26px rgba(56,189,248,.25);
+    }
+    button.secondary{
+      background:#e2e8f0;
+      box-shadow:none;
+    }
+    .result{
+      margin-top:18px;
+      display:none;
+      background:var(--deep);
+      border:1px solid rgba(255,255,255,.09);
+      border-radius:20px;
+      padding:18px;
+    }
+    .catch-grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+      margin:12px 0;
+    }
+    .catchbox{
+      border-radius:18px;
+      padding:16px;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .catchbox h3{
+      margin:0 0 8px;
+      font-size:1.05rem;
+      color:var(--muted);
+    }
+    .big{
+      font-size:clamp(2.4rem,11vw,4.6rem);
+      line-height:1;
+      font-weight:1000;
+    }
+    .bass{color:#bbf7d0}
+    .cod{color:#fef08a}
+    .total{
+      margin-top:10px;
+      padding:14px;
+      border-radius:16px;
+      background:rgba(56,189,248,.1);
+      color:#e0f2fe;
+      font-weight:900;
+      font-size:1.15rem;
+    }
+    .advice{
+      margin:12px 0 0;
+      color:#dbeafe;
+      font-size:1.04rem;
+    }
+    .quote{
+      margin:10px 0 0;
+      color:var(--muted);
+      font-style:italic;
+    }
+    .warning{
+      margin-top:18px;
+      color:#bfdbfe;
+      font-size:.88rem;
+      text-align:center;
+    }
+    .footer{
+      margin-top:14px;
+      text-align:center;
+      color:var(--muted);
+      font-size:.82rem;
+    }
+    @media(min-width:720px){
+      .grid{grid-template-columns:1fr 1fr}
+      .catch-grid{grid-template-columns:1fr 1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="boat">🚤🎣</div>
+      <h1>Bert van Beurden Visvangst Calculator</h1>
+      <p class="subtitle">
+        Een nautisch onverantwoord algoritme dat voorspelt hoeveel kilo zeebaars en kabeljauw Bert uit de kolkende Noordzee gaat trekken.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <div class="param">
+          <div class="param-top">
+            <label for="weather">Weer-god modus</label>
+            <span class="value"><span id="weatherVal">7</span>/10</span>
+          </div>
+          <input id="weather" type="range" min="0" max="10" value="7">
+          <div class="hint">0 = apocalyps met schuimkoppen. 10 = spiegelglad water en goddelijk licht.</div>
+        </div>
+
+        <div class="param">
+          <div class="param-top">
+            <label for="experience">Bert zijn viservaring</label>
+            <span class="value"><span id="experienceVal">8</span>/10</span>
+          </div>
+          <input id="experience" type="range" min="0" max="10" value="8">
+          <div class="hint">Hoe meer ervaring, hoe minder kans dat hij alleen zeewier vangt.</div>
+        </div>
+
+        <div class="param">
+          <div class="param-top">
+            <label for="beer">Biertjes aan boord</label>
+            <span class="value"><span id="beerVal">3</span></span>
+          </div>
+          <input id="beer" type="range" min="0" max="12" value="3">
+          <div class="hint">Een paar helpt de moraal. Te veel en de kabeljauw wint juridisch.</div>
+        </div>
+
+        <div class="param">
+          <div class="param-top">
+            <label for="boat">Bootkwaliteit</label>
+            <span class="value"><span id="boatVal">7</span>/10</span>
+          </div>
+          <input id="boat" type="range" min="0" max="10" value="7">
+          <div class="hint">0 = drijvende emmer. 10 = visvangst-commandocentrum met bekerhouder.</div>
+        </div>
+
+        <div class="param">
+          <div class="param-top">
+            <label for="bait">Aas & materiaal</label>
+            <span class="value"><span id="baitVal">7</span>/10</span>
+          </div>
+          <input id="bait" type="range" min="0" max="10" value="7">
+          <div class="hint">Slecht aas is gewoon snacken voor krabben met kapsones.</div>
+        </div>
+
+        <div class="param">
+          <div class="param-top">
+            <label for="luck">Puur geluk / vissersleugenfactor</label>
+            <span class="value"><span id="luckVal">6</span>/10</span>
+          </div>
+          <input id="luck" type="range" min="0" max="10" value="6">
+          <div class="hint">Hier ontstaat het verschil tussen vangst en sterke verhalen in de groepsapp.</div>
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button onclick="calculateCatch()">Bereken vangst</button>
+        <button class="secondary" onclick="resetAll()">Reset de haven</button>
+      </div>
+
+      <div id="result" class="result">
+        <h2>Voorspelde vangst voor Bert:</h2>
+        <div class="catch-grid">
+          <div class="catchbox">
+            <h3>Zeebaars</h3>
+            <div class="big bass"><span id="bassKg">0.0</span> kg</div>
+          </div>
+          <div class="catchbox">
+            <h3>Kabeljauw</h3>
+            <div class="big cod"><span id="codKg">0.0</span> kg</div>
+          </div>
+        </div>
+        <div class="total">Totaal: <span id="totalKg">0.0</span> kg vis en ongeveer <span id="lies">0</span>% kans op overdrijven achteraf.</div>
+        <p id="advice" class="advice"></p>
+        <p id="quote" class="quote"></p>
+      </div>
+
+      <p class="warning">
+        Let op: deze calculator is volledig ongeschikt voor officiële visquota, huwelijksdiscussies of discussies met mannen in waadpakken.
+      </p>
+    </div>
+
+    <div class="footer">
+      Gemaakt voor Bert, boten, barre zeeën en vangstverhalen die langzaam groter worden.
+    </div>
+  </div>
+
+  <script>
+    const ids = ["weather","experience","beer","boat","bait","luck"];
+
+    function syncValues(){
+      ids.forEach(id => {
+        document.getElementById(id + "Val").textContent = document.getElementById(id).value;
+      });
+    }
+
+    ids.forEach(id => {
+      document.getElementById(id).addEventListener("input", syncValues);
+    });
+
+    function calculateCatch(){
+      const weather = Number(document.getElementById("weather").value);
+      const experience = Number(document.getElementById("experience").value);
+      const beer = Number(document.getElementById("beer").value);
+      const boat = Number(document.getElementById("boat").value);
+      const bait = Number(document.getElementById("bait").value);
+      const luck = Number(document.getElementById("luck").value);
+
+      // Semi-wetenschappelijke vis-waanzin:
+      let base = (weather * 0.55) + (experience * 0.85) + (boat * 0.45) + (bait * 0.75) + (luck * 0.65);
+
+      // Biertjes: beetje goed voor moraal, teveel desastreus voor precisie.
+      let beerEffect = beer <= 3 ? beer * 0.35 : 1.05 - ((beer - 3) * 0.55);
+
+      let total = base + beerEffect - 4;
+
+      if (total < 0) total = 0;
+      if (total > 28) total = 28;
+
+      // Verdeling: goed weer/ervaring geeft meer zeebaars, boot/aas geeft kabeljauw-gewicht.
+      let bassShare = 0.42 + ((weather - 5) * 0.015) + ((experience - 5) * 0.012) - ((beer - 3) * 0.006);
+      if (bassShare < 0.25) bassShare = 0.25;
+      if (bassShare > 0.68) bassShare = 0.68;
+
+      let bass = total * bassShare;
+      let cod = total - bass;
+
+      // Kleine mythische bonus bij hoge gelukfactor.
+      if (luck >= 9 && weather >= 7){
+        bass += 1.3;
+        cod += 1.8;
+      }
+
+      bass = Math.max(0, bass);
+      cod = Math.max(0, cod);
+      total = bass + cod;
+
+      let lies = Math.round(18 + (beer * 5) + (luck * 3) + (total * 1.5));
+      if (lies > 99) lies = 99;
+
+      let advice = "";
+      let quote = "";
+
+      if (total < 2){
+        advice = "Magere missie. Bert komt thuis met zilte ogen, koude handen en een verhaal over ‘net misgegrepen’ monsters.";
+        quote = "De zee gaf niks prijs behalve vernedering en een natte sok.";
+      } else if (total < 7){
+        advice = "Acceptabele vangst. Geen visserij-epos, maar genoeg om met rechte rug bij de koelbox te staan.";
+        quote = "Bert heeft de natuur niet verslagen, maar wel licht geïrriteerd.";
+      } else if (total < 14){
+        advice = "Sterke dag. De fileermessen mogen uit de la en iemand moet alvast citroen halen.";
+        quote = "De boot kwam terug als een drijvend bewijsstuk.";
+      } else if (total < 22){
+        advice = "Monsterlijke vangst. Bert loopt straks alsof hij persoonlijk Neptunus heeft vernederd.";
+        quote = "Ergens in zee vergadert de visstand over deze ramp.";
+      } else {
+        advice = "Legendarische dag. De haven zwijgt, meeuwen salueren en Bert wordt onuitstaanbaar tot minstens donderdag.";
+        quote = "Dit is geen vangst meer. Dit is een natte staatsgreep.";
+      }
+
+      if (beer >= 8){
+        advice += " Wel eerst checken of hij de vissen niet dubbel telt.";
+      }
+
+      document.getElementById("bassKg").textContent = bass.toFixed(1);
+      document.getElementById("codKg").textContent = cod.toFixed(1);
+      document.getElementById("totalKg").textContent = total.toFixed(1);
+      document.getElementById("lies").textContent = lies;
+      document.getElementById("advice").textContent = advice;
+      document.getElementById("quote").textContent = quote;
+      document.getElementById("result").style.display = "block";
+    }
+
+    function resetAll(){
+      document.getElementById("weather").value = 7;
+      document.getElementById("experience").value = 8;
+      document.getElementById("beer").value = 3;
+      document.getElementById("boat").value = 7;
+      document.getElementById("bait").value = 7;
+      document.getElementById("luck").value = 6;
+      syncValues();
+      document.getElementById("result").style.display = "none";
+    }
+
+    syncValues();
+  </script>
+</body>
+</html>
